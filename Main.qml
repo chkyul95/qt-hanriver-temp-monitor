@@ -135,13 +135,13 @@ ApplicationWindow {
                     width: 8
                     height: 8
                     radius: 4
-                    color: controller.isLoading ? "#f59e0b" : "#10b981" // 주황(로딩) / 녹색(정상)
+                    color: controller.isLoading ? "#f59e0b" : (controller.hasError ? "#ef4444" : "#10b981")
                     Behavior on color { ColorAnimation { duration: 200 } }
                 }
                 Text {
-                    text: controller.isLoading ? "연결 중" : "정상 수신"
+                    text: controller.isLoading ? "연결 중" : (controller.hasError ? "오류 발생" : "정상 수신")
                     font.pixelSize: 11
-                    color: "#94a3b8"
+                    color: controller.hasError ? "#fca5a5" : "#94a3b8"
                 }
             }
         }
@@ -205,6 +205,26 @@ ApplicationWindow {
             clip: true
             spacing: 6
             model: controller.dataList
+
+            ColumnLayout {
+                anchors.centerIn: parent
+                spacing: 6
+                visible: listView.count === 0 && !controller.isLoading
+
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: controller.hasError ? "데이터를 불러오지 못했습니다." : "표시할 데이터가 없습니다."
+                    color: "#94a3b8"
+                    font.pixelSize: 13
+                    font.bold: true
+                }
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "인터넷 연결 상태를 확인한 뒤 새로고침을 눌러 주세요."
+                    color: "#64748b"
+                    font.pixelSize: 11
+                }
+            }
 
             ScrollBar.vertical: ScrollBar {
                 width: 6
